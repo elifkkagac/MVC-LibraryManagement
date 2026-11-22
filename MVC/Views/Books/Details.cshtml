@@ -1,0 +1,13 @@
+@model APP.Models.BookResponse
+@{ ViewData["Title"] = "Book Details"; }
+<h2>Book Details</h2>
+@if (TempData["Message"] != null) { <div class="alert alert-success">@TempData["Message"]</div> }
+<dl class="row"><dt class="col-sm-3">Title</dt><dd class="col-sm-9">@Model.Title</dd>
+        <dt class="col-sm-3">ISBN</dt><dd class="col-sm-9">@Model.ISBN</dd>
+        <dt class="col-sm-3">Price</dt><dd class="col-sm-9">@Model.Price.ToString("N2")</dd>
+        <dt class="col-sm-3">Publication Date</dt><dd class="col-sm-9">@Model.PublicationDate.ToShortDateString()</dd>
+        <dt class="col-sm-3">Available</dt><dd class="col-sm-9">@(Model.IsAvailable ? "Yes" : "No")</dd>
+        <dt class="col-sm-3">Category</dt><dd class="col-sm-9">@Model.CategoryNameR</dd>
+        <dt class="col-sm-3">Authors</dt><dd class="col-sm-9">@string.Join(", ", Model.AuthorsR.Select(a => a.Name))</dd></dl>
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+<a asp-action="Index" class="btn btn-secondary">Back</a>

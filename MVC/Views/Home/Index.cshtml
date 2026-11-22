@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Library Management";
+}
+<div class="text-center mt-5">
+    <h1 class="display-4">Library Management</h1>
+    <p>Manage books, authors, and categories.</p>
+    <div class="d-flex justify-content-center gap-3 mt-4">
+        <a class="btn btn-primary" asp-controller="Books" asp-action="Index">Books</a>
+        <a class="btn btn-outline-primary" asp-controller="Authors" asp-action="Index">Authors</a>
+        <a class="btn btn-outline-primary" asp-controller="Categories" asp-action="Index">Categories</a>
+    </div>
+</div>
