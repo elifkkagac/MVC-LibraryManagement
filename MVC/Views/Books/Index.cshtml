@@ -3,16 +3,39 @@
 <h2>Books</h2>
 @if (TempData["Message"] != null) { <div class="alert alert-success">@TempData["Message"]</div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
-<p><a asp-action="Create" class="btn btn-primary">Create New</a></p>
+@if (User.IsInRole("Admin"))
+{
+    <p><a asp-action="Create" class="btn btn-primary">Create New</a></p>
+}
 <table class="table table-striped">
 <thead><tr><th>Title</th><th>ISBN</th><th>Price</th><th>Category</th><th>Authors</th><th>Actions</th></tr></thead>
 <tbody>
 @foreach (var item in Model)
 {
 <tr><td>@item.Title</td><td>@item.ISBN</td><td>@item.Price.ToString("N2")</td><td>@item.CategoryNameR</td><td>@string.Join(", ", item.AuthorsR.Select(a => a.Name))</td>
-<td><a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-<a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-<a asp-action="Delete" asp-route-id="@item.Id">Delete</a></td></tr>
+<td>
+@if (User.Identity?.IsAuthenticated ?? false)
+{
+    <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+}
+@if (User.IsInRole("Admin"))
+{
+    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+}
+</td></tr>
 }
 </tbody></table>
 <p><a asp-controller="Home" asp-action="Index">Home</a></p>
+
+@if (User.Identity?.IsAuthenticated ?? false)
+{
+    <h4>Save a book to your session</h4>
+    @foreach (var book in Model)
+    {
+        <form asp-controller="Books" asp-action="AddToSession" method="post" class="d-inline-block me-2 mb-2">
+            <input type="hidden" name="bookId" value="@book.Id" />
+            <button type="submit" class="btn btn-outline-primary btn-sm">Save @book.Title</button>
+        </form>
+    }
+}

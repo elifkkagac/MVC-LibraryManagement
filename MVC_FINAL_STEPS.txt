@@ -1,0 +1,23 @@
+CTIS479 MVC FINAL - Lecture-style patch
+
+1. In Rider open the existing MVC-LibraryManagement SOLUTION folder.
+2. Make a backup branch: git switch -c final-phase
+3. Unzip LibraryMVC_Final_LectureStyle.zip into the SOLUTION folder, overwriting files.
+4. dotnet build
+5. dotnet ef migrations add v2 --project APP --startup-project MVC
+6. dotnet ef database update --project APP --startup-project MVC
+7. dotnet run --project MVC
+8. Open /Register and register an account. Then log in at /Login.
+9. Give this account Admin status from a SEPARATE terminal after stopping the app:
+   LIBRARY_ADMIN_USER=your_username dotnet run --project MVC -- --make-admin
+10. dotnet run --project MVC, log in again and check Admin Create/Edit/Delete.
+11. For session, open Books > Save book > Saved Books, check min/max/average prices, Remove/Clear.
+12. For anonymous access test /Books; for protected Details /Books/Details/{id}.
+13. Do not push before build and smoke test. If green, commit and push your final branch.
+
+Notes:
+- Book/Author/Category/BookAuthor and their Phase 1 CRUD business services remain unchanged.
+- Teacher reference: GamesMVC cookie authentication, User/Role/UserRole/Status,
+  controller-level authorization and session response/service/controller pattern.
+- Passwords are hashed as a responsible variation from the lecture's plain-text example.
+- No local database file, passwords or secrets are included in this patch.

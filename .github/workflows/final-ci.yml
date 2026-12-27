@@ -1,0 +1,45 @@
+name: Final Phase - MVC CI
+on:
+  push:
+    branches:
+      - 'ci-final-check-*'
+  workflow_dispatch:
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout test branch
+        uses: actions/checkout@v4
+      - name: Install .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore and build solution
+        run: |
+          dotnet restore LibraryManagementMVC.sln
+          dotnet build LibraryManagementMVC.sln -c Release --no-restore
+      - name: Install EF CLI and migrate SQLite database
+        run: |
+          dotnet tool install --global dotnet-ef --version 8.0.34
+          export PATH="$HOME/.dotnet/tools:$PATH"
+          dotnet ef migrations add CI_Final --project APP --startup-project MVC --output-dir Migrations
+          dotnet ef database update --project APP --startup-project MVC
+      - name: Smoke test anonymous pages and login
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+        run: |
+          set -euo pipefail
+          dotnet run --no-build -c Release --project MVC --no-launch-profile --urls http://127.0.0.1:5050 > /tmp/mvc.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/mvc.log' EXIT
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:5050/Books -o /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent --show-error http://127.0.0.1:5050/Login -o /dev/null
+          curl --fail --silent --show-error http://127.0.0.1:5050/Register -o /dev/null
+          curl --fail --silent --show-error http://127.0.0.1:5050/Books -o /dev/null
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:5050/Books/Create)
+          test "$status" = '302'
+          echo 'MVC build, migrations, anonymous routes and login protection: PASS'

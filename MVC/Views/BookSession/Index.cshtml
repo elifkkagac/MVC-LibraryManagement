@@ -1,0 +1,27 @@
+@model IEnumerable<APP.Models.BookSessionResponse>
+@{ ViewData["Title"] = "Saved Books"; }
+<h2>Saved Books (Session)</h2>
+<table class="table table-striped">
+    <thead><tr><th>Title</th><th>Price</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var book in Model)
+    {
+        if (book.BookId == 0)
+        {
+            <tr><td colspan="3"><strong>@book.PriceText</strong></td></tr>
+        }
+        else
+        {
+            <tr>
+                <td>@book.Title</td><td>@book.PriceText</td>
+                <td><form asp-action="Remove" method="post">
+                    <input type="hidden" name="bookId" value="@book.BookId" />
+                    <button class="btn btn-outline-danger" type="submit">Remove</button>
+                </form></td>
+            </tr>
+        }
+    }
+    </tbody>
+</table>
+<form asp-action="Clear" method="post"><button class="btn btn-warning" type="submit">Clear Session</button></form>
+<a asp-controller="Books" asp-action="Index">Back to Books</a>

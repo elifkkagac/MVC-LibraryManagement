@@ -9,5 +9,8 @@
         <dt class="col-sm-3">Available</dt><dd class="col-sm-9">@(Model.IsAvailable ? "Yes" : "No")</dd>
         <dt class="col-sm-3">Category</dt><dd class="col-sm-9">@Model.CategoryNameR</dd>
         <dt class="col-sm-3">Authors</dt><dd class="col-sm-9">@string.Join(", ", Model.AuthorsR.Select(a => a.Name))</dd></dl>
-<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+@if (User.IsInRole("Admin"))
+{
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+}
 <a asp-action="Index" class="btn btn-secondary">Back</a>

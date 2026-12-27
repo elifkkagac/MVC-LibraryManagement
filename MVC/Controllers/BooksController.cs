@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using APP.Models;
 using CORE.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -5,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace MVC.Controllers
 {
+    [Authorize]
     public class BooksController : Controller
     {
         private readonly IService<BookRequest, BookResponse> _service;
@@ -28,23 +30,27 @@ namespace MVC.Controllers
         {
             TempData[key] = message;
         }
+        [AllowAnonymous]
         public IActionResult Index()
         {
             var list = _service.List();
             return View(list);
         }
+        [Authorize]
         public IActionResult Details(int id)
         {
             var item = _service.Single(id);
             if (item is null) return NotFound();
             return View(item);
         }
+        [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
             SetViewData();
             return View();
         }
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult Create(BookRequest item)
         {
             if (ModelState.IsValid)
@@ -60,6 +66,7 @@ namespace MVC.Controllers
             SetViewData(item.CategoryId, item.AuthorIds);
             return View(item);
         }
+        [Authorize(Roles = "Admin")]
         public IActionResult Edit(int id)
         {
             var item = _service.Edit(id);
@@ -68,6 +75,7 @@ namespace MVC.Controllers
             return View(item);
         }
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult Edit(BookRequest item)
         {
             if (ModelState.IsValid)
@@ -83,6 +91,7 @@ namespace MVC.Controllers
             SetViewData(item.CategoryId, item.AuthorIds);
             return View(item);
         }
+        [Authorize(Roles = "Admin")]
         public IActionResult Delete(int id)
         {
             var item = _service.Single(id);
@@ -90,11 +99,19 @@ namespace MVC.Controllers
             return View(item);
         }
         [HttpPost, ValidateAntiForgeryToken, ActionName("Delete")]
+        [Authorize(Roles = "Admin")]
         public IActionResult DeleteConfirmed(int id)
         {
             var response = _service.Remove(id);
             SetTempData(response.Message, response.IsSuccessful ? "Message" : "Error");
             return RedirectToAction(nameof(Index));
         }
+        [Authorize, HttpPost, ValidateAntiForgeryToken]
+        public IActionResult AddToSession(int bookId, [FromServices] APP.Services.BookSessionService session)
+        {
+            session.Add(bookId);
+            return RedirectToAction("Index", "BookSession");
+        }
+
     }
 }

@@ -30,10 +30,22 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Categories" asp-action="Index">Categories</a>
                         </li>
+                    <li class="nav-item"><a class="nav-link text-dark" asp-controller="BookSession" asp-action="Index">Saved Books</a></li>
                     </ul>
                 </div>
             </div>
-        </nav>
+        <div class="ms-auto me-3">
+                    @if (User.Identity?.IsAuthenticated ?? false)
+                    {
+                        <span>@User.Identity.Name</span>
+                        <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline"><button type="submit" class="btn btn-link">Logout</button></form>
+                    }
+                    else
+                    {
+                        <a asp-controller="Auth" asp-action="Login">Login</a> <a asp-controller="Auth" asp-action="Register">Register</a>
+                    }
+                </div>
+            </nav>
     </header>
     <div class="container-fluid">
         <main role="main" class="pb-3">
