@@ -32,16 +32,21 @@ status,url,body=request('/BookSession')
 assert status==200 and 'Saved Books' in body,('session page',status,url)
 # Check a user may store an actual Book, not just load an empty session.
 # Database is the working-dir SQLite file used in this CI workflow.
-with sqlite3.connect('LibraryMVC.db') as db:
+with sqlite3.connect('MVC/LibraryMVC.db') as db:
     db.execute("INSERT INTO Categories(Name) VALUES ('CI Session Category')")
     cat=db.execute("SELECT Id FROM Categories WHERE Name='CI Session Category' ORDER BY Id DESC LIMIT 1").fetchone()[0]
     db.execute("INSERT INTO Books(Title,ISBN,Price,PublicationDate,IsAvailable,CategoryId) VALUES (?,?,?,?,?,?)",('CI Session Book','CI-SESSION-1',25.5,'2025-01-01 00:00:00',1,cat))
     book_id=db.execute("SELECT Id FROM Books WHERE ISBN='CI-SESSION-1'").fetchone()[0]
-status,url,body=post_form('/BookSession/Add',{'bookId':str(book_id)})
+status,url,body=request('/BookSession')
+assert status==200
+csrf=token(body)
+status,url,body=request('/BookSession/Add',{'bookId':str(book_id),'__RequestVerificationToken':csrf})
 assert status==200 and 'CI Session Book' in body and '25.50' in body,('session add',status,url)
 status,url,body=request('/BookSession')
 assert 'CI Session Book' in body,'session did not persist'
-status,url,body=post_form('/BookSession/Remove',{'bookId':str(book_id)})
+status,url,body=request('/BookSession')
+csrf=token(body)
+status,url,body=request('/BookSession/Remove',{'bookId':str(book_id),'__RequestVerificationToken':csrf})
 assert status==200 and 'CI Session Book' not in body,'session remove failed'
 # Elevate this test account using the project's own admin command.
 env=dict(os.environ,LIBRARY_ADMIN_USER='mvc_test_user')
