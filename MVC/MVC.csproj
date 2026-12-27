@@ -22,4 +22,11 @@
         <ImplicitUsings>enable</ImplicitUsings>
     </PropertyGroup>
 
+
+  <ItemGroup>
+    <!-- Scaffold templates are generator inputs, never runtime Razor views. -->
+    <Content Remove="Templates/**/*.cshtml" />
+    <RazorGenerate Remove="Templates/**/*.cshtml" />
+    <None Include="Templates/**/*.cshtml" />
+  </ItemGroup>
 </Project>
